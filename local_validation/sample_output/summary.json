@@ -1,0 +1,233 @@
+{
+  "stats": {
+    "raw_rows": 1067371,
+    "dropped_cross_file_overlap": 22523,
+    "overlap_invoices": 1088,
+    "rejected_rows": 6049,
+    "rejected_by_reason": {
+      "NON_POSITIVE_PRICE": 6042,
+      "INVOICE_ADJUSTMENT": 6,
+      "CANCEL_WITH_POSITIVE_QTY": 1
+    },
+    "processed_rows": 1038799
+  },
+  "dq": [
+    {
+      "check": "row_count_reconciliation raw->processed",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "raw 1,067,371 - overlap 22,523 - rejected 6,049 = 1,038,799; processed = 1,038,799"
+    },
+    {
+      "check": "row_count_reconciliation processed->fact",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "processed 1,038,799 vs fact 1,038,799"
+    },
+    {
+      "check": "not_null processed.invoice_no",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "not_null processed.stock_code",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "not_null processed.quantity",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "not_null processed.invoice_ts",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "not_null processed.unit_price",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "not_null processed.country",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 null values"
+    },
+    {
+      "check": "processed.unit_price > 0",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 violations"
+    },
+    {
+      "check": "sales have quantity > 0, cancellations < 0",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "sign rule"
+    },
+    {
+      "check": "invoice_ts within expected range",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "2009-12-01 07:45:00 .. 2011-12-09 12:50:00"
+    },
+    {
+      "check": "invoice_no format (6 digits, optional C prefix)",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 violations"
+    },
+    {
+      "check": "unique processed grain (invoice_no, invoice_line_no)",
+      "layer": "processed",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "grain uniqueness"
+    },
+    {
+      "check": "unique fact_sales.sales_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "PK"
+    },
+    {
+      "check": "unique dim_product.product_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "PK"
+    },
+    {
+      "check": "unique dim_customer.customer_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "PK"
+    },
+    {
+      "check": "unique dim_store.store_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "PK"
+    },
+    {
+      "check": "unique dim_date.date_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "PK"
+    },
+    {
+      "check": "unique dim_product.stock_code",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "natural key"
+    },
+    {
+      "check": "unique dim_customer.customer_id",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "natural key"
+    },
+    {
+      "check": "referential integrity fact_sales.product_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 orphan rows"
+    },
+    {
+      "check": "referential integrity fact_sales.customer_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 orphan rows"
+    },
+    {
+      "check": "referential integrity fact_sales.store_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 orphan rows"
+    },
+    {
+      "check": "referential integrity fact_sales.date_key",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "0 orphan rows"
+    },
+    {
+      "check": "revenue reconciliation processed->fact",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "processed 19,057,002.61 vs fact 19,057,002.61"
+    },
+    {
+      "check": "line_amount = quantity * unit_price",
+      "layer": "curated",
+      "severity": "ERROR",
+      "status": "PASS",
+      "detail": "recomputed"
+    },
+    {
+      "check": "share of rows without customer id",
+      "layer": "curated",
+      "severity": "WARN",
+      "status": "PASS",
+      "detail": "229,326 rows (22.1%) mapped to customer_key = -1"
+    },
+    {
+      "check": "products without description",
+      "layer": "curated",
+      "severity": "WARN",
+      "status": "PASS",
+      "detail": "0 products"
+    },
+    {
+      "check": "customers appearing in >1 country",
+      "layer": "processed",
+      "severity": "WARN",
+      "status": "WARN",
+      "detail": "13 customers (dim uses most frequent country)"
+    },
+    {
+      "check": "invoices with >1 distinct timestamp",
+      "layer": "processed",
+      "severity": "WARN",
+      "status": "WARN",
+      "detail": "83 invoices (fact keeps line-level timestamp)"
+    }
+  ],
+  "rows": {
+    "dim_product": 4759,
+    "dim_customer": 5940,
+    "dim_store": 43,
+    "dim_date": 1095,
+    "fact_sales": 1038799
+  }
+}

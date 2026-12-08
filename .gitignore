@@ -1,0 +1,23 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local data & temporary pipeline outputs
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.db
+lite_data/
+work/
+tmp/
+.pytest_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

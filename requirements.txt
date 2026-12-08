@@ -1,0 +1,5 @@
+openpyxl>=3.1
+pandas>=2.0
+numpy
+azure-storage-file-datalake
+azure-identity

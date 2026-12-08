@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Retail Data Lake & Data Warehouse | Interactive Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="./data.js"></script>
+  <style>
+    :root {
+      --navy: #0f2744;
+      --azure: #1e64c8;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f2744 0%, #1e4e8c 60%, #0d9488 100%);
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15, 39, 68, 0.18);
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 6px 0; font-size: 1.75rem; }
+    .hero p { margin: 0; color: #e2e8f0; font-size: 0.96rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .controls-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .control-group { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--navy); }
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--azure); color: var(--azure); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--azure);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--text); margin: 4px 0; }
+    .kpi-sub { font-size: 0.8rem; color: var(--teal); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      margin-bottom: 16px;
+    }
+    .panel h3 { margin: 0 0 10px 0; font-size: 1.05rem; color: var(--navy); }
+    .note {
+      background: #eff6ff;
+      border-left: 4px solid var(--azure);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 16px;
+    }
+    .table-wrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .pill-pass { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
+    .pill-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
+    .arch-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 18px 0 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>Cloud Retail Data Lake &amp; Data Warehouse Platform</h1>
+      <p>End-to-end Azure ADLS Gen2 &bull; Synapse Spark / SQL &amp; LITE DuckDB Execution &bull; UCI Online Retail II (2009–2011)</p>
+      <div class="badges" id="hero-badges"></div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="control-group">
+        <label for="month-start">From Month:</label>
+        <select id="month-start"></select>
+      </div>
+      <div class="control-group">
+        <label for="month-end">To Month:</label>
+        <select id="month-end"></select>
+      </div>
+      <div class="control-group">
+        <label for="region-filter">Region (Geography):</label>
+        <select id="region-filter"><option value="ALL">All Regions</option></select>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-exec">Executive Overview</button>
+      <button class="tab-btn" data-tab="tab-geo">Geography &amp; Storefronts</button>
+      <button class="tab-btn" data-tab="tab-prod">Products &amp; Customers</button>
+      <button class="tab-btn" data-tab="tab-dq">Pipeline &amp; Data Quality</button>
+      <button class="tab-btn" data-tab="tab-arch">Architecture &amp; LITE Mode</button>
+    </div>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <div class="tab-panel active" id="tab-exec">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Monthly Net Revenue &amp; Invoice Volume</h3>
+          <div id="chart-monthly" style="height: 390px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Identified vs. Guest Checkout Revenue</h3>
+          <div id="chart-segments" style="height: 270px;"></div>
+          <div class="table-wrap" id="table-segments"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Month-over-Month Revenue &amp; Average Order Value</h3>
+        <div class="table-wrap" id="table-monthly"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GEOGRAPHY -->
+    <div class="tab-panel" id="tab-geo">
+      <div class="note">
+        <strong>Modeling Note:</strong> Because UCI Online Retail II has no physical store ID, <code>dim_store</code> models each invoice country as an online storefront (e.g., <code>WEB-GB</code>, <code>WEB-FR</code>) enriched with ISO-2 codes, regions, and sub-regions from <code>reference/country_region.json</code>.
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">Top 10 Storefronts by Gross Sales</h3>
+            <label style="font-size:0.83rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="exclude-uk" /> Exclude UK (£17.45M)
+            </label>
+          </div>
+          <div id="chart-stores" style="height: 380px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Return / Cancellation Rate (%) by Region</h3>
+          <div id="chart-returns" style="height: 380px;"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="stores-table-title">All Virtual Online Storefronts (43)</h3>
+        <div class="table-wrap" id="table-stores"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRODUCTS & CUSTOMERS -->
+    <div class="tab-panel" id="tab-prod">
+      <div class="grid-2">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">Top 10 Merchandise Products</h3>
+            <select id="prod-metric">
+              <option value="gross_sales">By Gross Sales (£)</option>
+              <option value="units">By Units Sold</option>
+            </select>
+          </div>
+          <div id="chart-top-products" style="height: 380px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Top 5 Identified Customers (Net Revenue)</h3>
+          <div id="chart-top-customers" style="height: 230px;"></div>
+          <div class="table-wrap" id="table-top-customers"></div>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="panel">
+          <h3>Product Catalog Taxonomy (4,759 SKUs)</h3>
+          <div id="chart-prod-types" style="height: 320px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Customer Lifecycle &amp; Acquisition Cohorts (5,939 Identified)</h3>
+          <div id="chart-cohorts" style="height: 320px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">Product Catalog Explorer (4,759 SKUs)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="sku-search" placeholder="Search code or description..." />
+            <select id="sku-type"><option value="ALL">All Product Types</option></select>
+          </div>
+        </div>
+        <div id="sku-count" style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;"></div>
+        <div class="table-wrap" id="table-products"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PIPELINE & DATA QUALITY -->
+    <div class="tab-panel" id="tab-dq">
+      <div class="grid-equal">
+        <div class="panel">
+          <h3>Row Reconciliation Funnel (Raw &rarr; Curated)</h3>
+          <div id="chart-funnel" style="height: 320px;"></div>
+        </div>
+        <div class="panel">
+          <h3>Quarantined Rows Breakdown (6,049 Total)</h3>
+          <div id="chart-quarantine" style="height: 320px;"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">30-Check Data Quality Scorecard</h3>
+          <div style="display:flex;gap:8px;">
+            <select id="dq-layer"><option value="ALL">All Layers</option><option value="processed">processed</option><option value="curated">curated</option></select>
+            <select id="dq-status"><option value="ALL">All Statuses</option><option value="PASS">PASS</option><option value="WARN">WARN</option></select>
+          </div>
+        </div>
+        <div class="table-wrap" id="table-dq"></div>
+      </div>
+      <div class="panel">
+        <h3>Sample Fact Lines Preview (First 250 Rows of 1,038,799)</h3>
+        <div class="table-wrap" id="table-fact-sample"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ARCHITECTURE & LITE MODE -->
+    <div class="tab-panel" id="tab-arch">
+      <div class="panel">
+        <h3>End-to-End Azure Architecture Diagram</h3>
+        <img src="./architecture.png" alt="Cloud Retail Data Platform Architecture" class="arch-img" />
+      </div>
+      <div class="grid-equal">
+        <div class="panel">
+          <h3>Star Schema Table Summary</h3>
+          <div class="table-wrap" id="table-schema"></div>
+        </div>
+        <div class="panel">
+          <h3>Target Azure Synapse Design vs. Executed LITE Mode</h3>
+          <div class="table-wrap" id="table-lite"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Cloud Retail Data Lake &amp; Data Warehouse Platform &bull; Verified UCI Online Retail II Dataset (1,067,371 Raw Rows &rarr; 1,038,799 Curated Fact Lines)
+    </footer>
+  </div>
+
+  <script>
+    const D = window.RETAIL_DATA;
+    const fmtGBP = (v) => "£" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (v) => Number(v).toLocaleString("en-US");
+
+    function renderTable(elId, cols, rows) {
+      const head = "<thead><tr>" + cols.map(c => `<th>${c.label}</th>`).join("") + "</tr></thead>";
+      const body = "<tbody>" + rows.map(r => "<tr>" + cols.map(c => `<td>${c.fmt ? c.fmt(r[c.key], r) : (r[c.key] ?? "")}</td>`).join("") + "</tr>").join("") + "</tbody>";
+      document.getElementById(elId).innerHTML = `<table>${head}${body}</table>`;
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.dispatchEvent(new Event("resize"));
+      });
+    });
+
+    // Hero badges
+    const st = D.summary.stats;
+    const nPass = D.summary.dq.filter(x => x.status === "PASS").length;
+    const nWarn = D.summary.dq.filter(x => x.status === "WARN").length;
+    document.getElementById("hero-badges").innerHTML = [
+      `Raw Lines: ${fmtInt(st.raw_rows)}`,
+      `Curated Fact Rows: ${fmtInt(st.processed_rows)}`,
+      `DQ Audit: ${nPass} PASS • ${nWarn} WARN • 0 FAIL`,
+      `Star Schema: 5 Tables • ${D.summary.rows.dim_store} Storefronts`,
+      `Execution: ADLS Gen2 + LITE DuckDB & Synapse Design`
+    ].map(t => `<span class="badge">${t}</span>`).join("");
+
+    // Controls setup
+    const mStart = document.getElementById("month-start");
+    const mEnd = document.getElementById("month-end");
+    D.monthly.forEach((m, i) => {
+      mStart.add(new Option(m.year_month, m.year_month, i === 0, i === 0));
+      mEnd.add(new Option(m.year_month, m.year_month, i === D.monthly.length - 1, i === D.monthly.length - 1));
+    });
+    const regSel = document.getElementById("region-filter");
+    [...new Set(D.dim_store.map(s => s.region))].sort().forEach(r => regSel.add(new Option(r, r)));
+
+    const skuType = document.getElementById("sku-type");
+    [...new Set(D.dim_product.map(p => p.product_type))].sort().forEach(t => skuType.add(new Option(t, t)));
+
+    // Tab 1 render
+    function renderExec() {
+      const sVal = mStart.value <= mEnd.value ? mStart.value : mEnd.value;
+      const eVal = mStart.value <= mEnd.value ? mEnd.value : mStart.value;
+      const mf = D.monthly.filter(m => m.year_month >= sVal && m.year_month <= eVal);
+      const totRev = mf.reduce((a, b) => a + b.net_revenue, 0);
+      const totInv = mf.reduce((a, b) => a + b.invoices, 0);
+      const aov = totInv ? totRev / totInv : 0;
+      const peak = mf.reduce((best, cur) => cur.net_revenue > best.net_revenue ? cur : best, mf[0]);
+
+      document.getElementById("kpi-grid").innerHTML = [
+        { lbl: "Net Revenue (Selected)", val: `£${(totRev / 1e6).toFixed(2)}M`, sub: fmtGBP(totRev) + " GBP", color: "#1e64c8" },
+        { lbl: "Total Invoices", val: fmtInt(totInv), sub: `Avg Order Value: ${fmtGBP(aov)}`, color: "#0d9488" },
+        { lbl: "Peak Month", val: `${peak.year_month} (£${(peak.net_revenue/1e6).toFixed(2)}M)`, sub: "Holiday Q4 Seasonal Spike", color: "#d97706" },
+        { lbl: "Curated Fact Rows", val: fmtInt(D.summary.rows.fact_sales), sub: `From ${fmtInt(st.raw_rows)} raw rows`, color: "#6366f1" },
+        { lbl: "Data Quality Gate", val: `${nPass}/${D.summary.dq.length} PASS`, sub: `0 Failures • ${nWarn} Warnings`, color: "#10b981" },
+      ].map(k => `<div class="kpi-card" style="border-top-color:${k.color}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
+
+      Plotly.newPlot("chart-monthly", [
+        { x: mf.map(r => r.year_month), y: mf.map(r => r.net_revenue), type: "bar", name: "Net Revenue (£)", marker: { color: "#1e64c8" } },
+        { x: mf.map(r => r.year_month), y: mf.map(r => r.invoices), type: "scatter", mode: "lines+markers", yaxis: "y2", name: "Invoices", line: { color: "#0d9488", width: 2.5 } }
+      ], {
+        margin: { l: 55, r: 55, t: 15, b: 50 },
+        legend: { orientation: "h", y: 1.12 },
+        yaxis: { title: "Net Revenue (£)" },
+        yaxis2: { title: "Invoices", overlaying: "y", side: "right" },
+        hovermode: "x unified"
+      }, { responsive: true });
+
+      Plotly.newPlot("chart-segments", [{
+        labels: D.segments.map(s => s.segment),
+        values: D.segments.map(s => s.net_revenue),
+        type: "pie",
+        hole: 0.55,
+        marker: { colors: ["#f59e0b", "#1e64c8"] },
+        textinfo: "percent+label"
+      }], { margin: { l: 10, r: 10, t: 10, b: 10 }, showlegend: false }, { responsive: true });
+
+      renderTable("table-segments", [
+        { key: "segment", label: "Segment" },
+        { key: "net_revenue", label: "Net Revenue", fmt: fmtGBP },
+        { key: "invoices", label: "Invoices", fmt: fmtInt }
+      ], D.segments);
+
+      renderTable("table-monthly", [
+        { key: "year_month", label: "Month" },
+        { key: "net_revenue", label: "Net Revenue", fmt: fmtGBP },
+        { key: "invoices", label: "Invoices", fmt: fmtInt },
+        { key: "avg_order_value", label: "Avg Order Value", fmt: fmtGBP },
+        { key: "mom_growth_pct", label: "MoM Growth (%)", fmt: v => `${Number(v).toFixed(2)}%` }
+      ], mf);
+    }
+
+    // Tab 2 render
+    function renderGeo() {
+      const reg = regSel.value;
+      const exUK = document.getElementById("exclude-uk").checked;
+      let ts = D.top_stores.filter(r => reg === "ALL" || r.region === reg);
+      if (exUK) ts = ts.filter(r => r.store_name !== "Online Store - United Kingdom");
+      ts = [...ts].sort((a, b) => a.gross_sales - b.gross_sales);
+
+      Plotly.newPlot("chart-stores", [{
+        x: ts.map(r => r.gross_sales),
+        y: ts.map(r => r.store_name.replace("Online Store - ", "")),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#1e64c8" },
+        text: ts.map(r => fmtGBP(r.gross_sales)),
+        textposition: "auto"
+      }], { margin: { l: 115, r: 20, t: 10, b: 40 }, xaxis: { title: "Gross Sales (£)" } }, { responsive: true });
+
+      let rr = D.return_rates.filter(r => reg === "ALL" || r.region === reg);
+      rr = [...rr].sort((a, b) => a.return_rate_pct - b.return_rate_pct);
+      Plotly.newPlot("chart-returns", [{
+        x: rr.map(r => r.return_rate_pct),
+        y: rr.map(r => r.region),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#0d9488" },
+        text: rr.map(r => r.return_rate_pct.toFixed(2) + "%"),
+        textposition: "outside"
+      }], { margin: { l: 140, r: 40, t: 10, b: 40 }, xaxis: { title: "Return Rate (%)", range: [0, 15.5] } }, { responsive: true });
+
+      const stores = D.dim_store.filter(s => reg === "ALL" || s.region === reg);
+      document.getElementById("stores-table-title").textContent = `Virtual Online Storefronts (${stores.length} of ${D.dim_store.length})`;
+      renderTable("table-stores", [
+        { key: "store_code", label: "Code" },
+        { key: "store_name", label: "Storefront" },
+        { key: "country", label: "Country" },
+        { key: "region", label: "Region" },
+        { key: "sub_region", label: "Sub-Region" },
+        { key: "channel", label: "Channel" }
+      ], stores);
+    }
+
+    // Tab 3 render
+    function renderProducts() {
+      const metric = document.getElementById("prod-metric").value;
+      const tp = [...D.top_products].sort((a, b) => a[metric] - b[metric]);
+      Plotly.newPlot("chart-top-products", [{
+        x: tp.map(r => r[metric]),
+        y: tp.map(r => `${r.stock_code} (${r.description.slice(0, 20)})`),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#1e64c8" }
+      }], { margin: { l: 195, r: 20, t: 10, b: 40 }, xaxis: { title: metric === "gross_sales" ? "Gross Sales (£)" : "Units Sold" } }, { responsive: true });
+
+      const tc = [...D.top_customers].sort((a, b) => a.net_revenue - b.net_revenue);
+      Plotly.newPlot("chart-top-customers", [{
+        x: tc.map(r => r.net_revenue),
+        y: tc.map(r => `ID ${r.customer_id} (${r.country})`),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#0d9488" }
+      }], { margin: { l: 165, r: 20, t: 10, b: 35 }, xaxis: { title: "Net Revenue (£)" } }, { responsive: true });
+
+      renderTable("table-top-customers", [
+        { key: "customer_id", label: "Customer ID" },
+        { key: "country", label: "Country" },
+        { key: "net_revenue", label: "Net Revenue", fmt: fmtGBP }
+      ], D.top_customers);
+
+      const pt = [...D.product_types].sort((a, b) => a.count - b.count);
+      Plotly.newPlot("chart-prod-types", [{
+        x: pt.map(r => r.count),
+        y: pt.map(r => r.product_type),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#6366f1" }
+      }], { margin: { l: 130, r: 20, t: 10, b: 35 }, xaxis: { title: "Stock Codes" } }, { responsive: true });
+
+      Plotly.newPlot("chart-cohorts", [{
+        x: D.cohorts.map(r => r.cohort_month),
+        y: D.cohorts.map(r => r.new_customers),
+        type: "scatter",
+        fill: "tozeroy",
+        line: { color: "#0d9488" }
+      }], { margin: { l: 50, r: 20, t: 10, b: 45 }, yaxis: { title: "New Identified Customers" } }, { responsive: true });
+
+      filterProductsTable();
+    }
+
+    function filterProductsTable() {
+      const q = document.getElementById("sku-search").value.trim().toUpperCase();
+      const t = skuType.value;
+      const rows = D.dim_product.filter(p => {
+        if (t !== "ALL" && p.product_type !== t) return false;
+        if (q && !String(p.stock_code).toUpperCase().includes(q) && !String(p.description).toUpperCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("sku-count").textContent = `Showing ${Math.min(rows.length, 300)} of ${fmtInt(rows.length)} matching products (${fmtInt(D.dim_product.length)} total)`;
+      renderTable("table-products", [
+        { key: "product_key", label: "Key" },
+        { key: "stock_code", label: "Stock Code" },
+        { key: "description", label: "Description" },
+        { key: "product_type", label: "Type" },
+        { key: "median_unit_price", label: "Median Price", fmt: fmtGBP },
+        { key: "is_merchandise", label: "Merchandise" }
+      ], rows.slice(0, 300));
+    }
+
+    // Tab 4 render
+    function renderDQ() {
+      Plotly.newPlot("chart-funnel", [{
+        type: "funnel",
+        y: ["1. Raw (2 Sheets)", "2. After Overlap (-22,523)", "3. Curated Fact (-6,049 Rejected)"],
+        x: [st.raw_rows, st.raw_rows - st.dropped_cross_file_overlap, st.processed_rows],
+        marker: { color: ["#64748b", "#1e64c8", "#0d9488"] }
+      }], { margin: { l: 210, r: 20, t: 15, b: 20 } }, { responsive: true });
+
+      const rejEntries = Object.entries(st.rejected_by_reason).sort((a, b) => a[1] - b[1]);
+      Plotly.newPlot("chart-quarantine", [{
+        x: rejEntries.map(e => e[1]),
+        y: rejEntries.map(e => e[0]),
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#dc2626" },
+        text: rejEntries.map(e => fmtInt(e[1])),
+        textposition: "outside"
+      }], { margin: { l: 195, r: 45, t: 15, b: 35 }, xaxis: { title: "Quarantined Rows" } }, { responsive: true });
+
+      filterDQTable();
+
+      renderTable("table-fact-sample", [
+        { key: "sales_key", label: "Sales Key" },
+        { key: "invoice_no", label: "Invoice" },
+        { key: "invoice_line_no", label: "Line" },
+        { key: "invoice_ts", label: "Timestamp" },
+        { key: "product_key", label: "Product Key" },
+        { key: "customer_key", label: "Customer Key" },
+        { key: "store_key", label: "Store Key" },
+        { key: "quantity", label: "Qty" },
+        { key: "unit_price", label: "Unit Price", fmt: fmtGBP },
+        { key: "line_amount", label: "Line Amount", fmt: fmtGBP },
+        { key: "is_cancellation", label: "Cancel" }
+      ], D.fact_sample);
+    }
+
+    function filterDQTable() {
+      const ly = document.getElementById("dq-layer").value;
+      const stf = document.getElementById("dq-status").value;
+      const rows = D.summary.dq.filter(r => (ly === "ALL" || r.layer === ly) && (stf === "ALL" || r.status === stf));
+      renderTable("table-dq", [
+        { key: "status", label: "Status", fmt: v => `<span class="${v === "PASS" ? "pill-pass" : "pill-warn"}">${v}</span>` },
+        { key: "severity", label: "Severity" },
+        { key: "layer", label: "Layer" },
+        { key: "check", label: "Check" },
+        { key: "detail", label: "Detail" }
+      ], rows);
+    }
+
+    // Tab 5 render
+    function renderArch() {
+      const r = D.summary.rows;
+      renderTable("table-schema", [
+        { key: "table", label: "Table" },
+        { key: "role", label: "Role / Grain" },
+        { key: "rows", label: "Rows", fmt: fmtInt }
+      ], [
+        { table: "fact_sales", role: "Fact (1 invoice line)", rows: r.fact_sales },
+        { table: "dim_product", role: "Dimension (Stock codes)", rows: r.dim_product },
+        { table: "dim_customer", role: "Dimension (SCD1 + -1 Guest)", rows: r.dim_customer },
+        { table: "dim_store", role: "Dimension (Online storefronts)", rows: r.dim_store },
+        { table: "dim_date", role: "Dimension (2009-01 to 2011-12)", rows: r.dim_date }
+      ]);
+
+      renderTable("table-lite", [
+        { key: "cap", label: "Capability" },
+        { key: "syn", label: "Target Design (synapse/)" },
+        { key: "lite", label: "Executed LITE Mode (lite/)" }
+      ], [
+        { cap: "Lake Storage", syn: "ADLS Gen2 (raw / processed / curated)", lite: "Real ADLS Gen2 (stretail263205)" },
+        { cap: "Transforms", syn: "Synapse Spark (PySpark)", lite: "Python + pandas (lite/01_run_lake_pipeline.py)" },
+        { cap: "Lake SQL", syn: "Synapse Serverless OPENROWSET", lite: "DuckDB lake.* & semantic.* views" },
+        { cap: "Warehouse", syn: "Dedicated SQL Pool (DW100c)", lite: "DuckDB dw.* (curated/_warehouse/retail_dw.duckdb)" },
+        { cap: "Data Quality", syn: "Notebook 03 + usp_run_dq_checks", lite: "28 PASS / 2 WARN lake + 9/9 PASS warehouse" },
+        { cap: "Security", syn: "Entra RBAC + POSIX ACLs + SQL Roles", lite: "Entra groups + RBAC + POSIX ACLs verified" }
+      ]);
+    }
+
+    // Event bindings
+    mStart.addEventListener("change", renderExec);
+    mEnd.addEventListener("change", renderExec);
+    regSel.addEventListener("change", renderGeo);
+    document.getElementById("exclude-uk").addEventListener("change", renderGeo);
+    document.getElementById("prod-metric").addEventListener("change", renderProducts);
+    document.getElementById("sku-search").addEventListener("input", filterProductsTable);
+    skuType.addEventListener("change", filterProductsTable);
+    document.getElementById("dq-layer").addEventListener("change", filterDQTable);
+    document.getElementById("dq-status").addEventListener("change", filterDQTable);
+
+    // Initial render
+    renderExec();
+    renderGeo();
+    renderProducts();
+    renderDQ();
+    renderArch();
+  </script>
+</body>
+</html>

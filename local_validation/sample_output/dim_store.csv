@@ -1,0 +1,44 @@
+store_key,store_code,store_name,country,country_code,region,sub_region,channel
+1,WEB-AU,Online Store - Australia,Australia,AU,Asia-Pacific,Oceania,Online
+2,WEB-AT,Online Store - Austria,Austria,AT,Europe,Western Europe,Online
+3,WEB-BH,Online Store - Bahrain,Bahrain,BH,Middle East & Africa,Middle East,Online
+4,WEB-BE,Online Store - Belgium,Belgium,BE,Europe,Western Europe,Online
+5,WEB-BM,Online Store - Bermuda,Bermuda,BM,Americas,Caribbean,Online
+6,WEB-BR,Online Store - Brazil,Brazil,BR,Americas,South America,Online
+7,WEB-CA,Online Store - Canada,Canada,CA,Americas,North America,Online
+8,WEB-JE,Online Store - Channel Islands,Channel Islands,JE,Europe,UK & Ireland,Online
+9,WEB-CY,Online Store - Cyprus,Cyprus,CY,Europe,Southern Europe,Online
+10,WEB-CZ,Online Store - Czech Republic,Czech Republic,CZ,Europe,Eastern Europe,Online
+11,WEB-DK,Online Store - Denmark,Denmark,DK,Europe,Northern Europe,Online
+12,WEB-IE,Online Store - EIRE,EIRE,IE,Europe,UK & Ireland,Online
+13,WEB-EU,Online Store - European Community,European Community,EU,Europe,Unspecified,Online
+14,WEB-FI,Online Store - Finland,Finland,FI,Europe,Northern Europe,Online
+15,WEB-FR,Online Store - France,France,FR,Europe,Western Europe,Online
+16,WEB-DE,Online Store - Germany,Germany,DE,Europe,Western Europe,Online
+17,WEB-GR,Online Store - Greece,Greece,GR,Europe,Southern Europe,Online
+18,WEB-HK,Online Store - Hong Kong,Hong Kong,HK,Asia-Pacific,East Asia,Online
+19,WEB-IS,Online Store - Iceland,Iceland,IS,Europe,Northern Europe,Online
+20,WEB-IL,Online Store - Israel,Israel,IL,Middle East & Africa,Middle East,Online
+21,WEB-IT,Online Store - Italy,Italy,IT,Europe,Southern Europe,Online
+22,WEB-JP,Online Store - Japan,Japan,JP,Asia-Pacific,East Asia,Online
+23,WEB-KR,Online Store - Korea,Korea,KR,Asia-Pacific,East Asia,Online
+24,WEB-LB,Online Store - Lebanon,Lebanon,LB,Middle East & Africa,Middle East,Online
+25,WEB-LT,Online Store - Lithuania,Lithuania,LT,Europe,Eastern Europe,Online
+26,WEB-MT,Online Store - Malta,Malta,MT,Europe,Southern Europe,Online
+27,WEB-NL,Online Store - Netherlands,Netherlands,NL,Europe,Western Europe,Online
+28,WEB-NG,Online Store - Nigeria,Nigeria,NG,Middle East & Africa,Africa,Online
+29,WEB-NO,Online Store - Norway,Norway,NO,Europe,Northern Europe,Online
+30,WEB-PL,Online Store - Poland,Poland,PL,Europe,Eastern Europe,Online
+31,WEB-PT,Online Store - Portugal,Portugal,PT,Europe,Southern Europe,Online
+32,WEB-ZA,Online Store - RSA,RSA,ZA,Middle East & Africa,Africa,Online
+33,WEB-SA,Online Store - Saudi Arabia,Saudi Arabia,SA,Middle East & Africa,Middle East,Online
+34,WEB-SG,Online Store - Singapore,Singapore,SG,Asia-Pacific,South-East Asia,Online
+35,WEB-ES,Online Store - Spain,Spain,ES,Europe,Southern Europe,Online
+36,WEB-SE,Online Store - Sweden,Sweden,SE,Europe,Northern Europe,Online
+37,WEB-CH,Online Store - Switzerland,Switzerland,CH,Europe,Western Europe,Online
+38,WEB-TH,Online Store - Thailand,Thailand,TH,Asia-Pacific,South-East Asia,Online
+39,WEB-US,Online Store - USA,USA,US,Americas,North America,Online
+40,WEB-AE,Online Store - United Arab Emirates,United Arab Emirates,AE,Middle East & Africa,Middle East,Online
+41,WEB-GB,Online Store - United Kingdom,United Kingdom,GB,Europe,UK & Ireland,Online
+42,WEB-XX,Online Store - Unspecified,Unspecified,XX,Unspecified,Unspecified,Online
+43,WEB-WI,Online Store - West Indies,West Indies,WI,Americas,Caribbean,Online

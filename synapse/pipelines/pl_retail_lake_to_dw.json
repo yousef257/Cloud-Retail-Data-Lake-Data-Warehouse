@@ -1,0 +1,54 @@
+{
+  "name": "pl_retail_lake_to_dw",
+  "properties": {
+    "description": "raw -> processed -> curated (Spark) -> data quality -> load dedicated SQL pool -> warehouse DQ",
+    "parameters": { "storage_account": { "type": "string", "defaultValue": "stretaildl001" } },
+    "activities": [
+      {
+        "name": "nb_raw_to_processed",
+        "type": "SynapseNotebook",
+        "typeProperties": {
+          "notebook": { "referenceName": "01_raw_to_processed", "type": "NotebookReference" },
+          "sparkPool": { "referenceName": "sparksmall", "type": "BigDataPoolReference" },
+          "parameters": { "storage_account": { "value": "@pipeline().parameters.storage_account", "type": "string" } }
+        },
+        "policy": { "timeout": "0.02:00:00", "retry": 1 }
+      },
+      {
+        "name": "nb_processed_to_curated",
+        "type": "SynapseNotebook",
+        "dependsOn": [ { "activity": "nb_raw_to_processed", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "notebook": { "referenceName": "02_processed_to_curated", "type": "NotebookReference" },
+          "sparkPool": { "referenceName": "sparksmall", "type": "BigDataPoolReference" },
+          "parameters": { "storage_account": { "value": "@pipeline().parameters.storage_account", "type": "string" } }
+        },
+        "policy": { "timeout": "0.02:00:00", "retry": 1 }
+      },
+      {
+        "name": "nb_data_quality",
+        "type": "SynapseNotebook",
+        "dependsOn": [ { "activity": "nb_processed_to_curated", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": {
+          "notebook": { "referenceName": "03_data_quality", "type": "NotebookReference" },
+          "sparkPool": { "referenceName": "sparksmall", "type": "BigDataPoolReference" },
+          "parameters": { "storage_account": { "value": "@pipeline().parameters.storage_account", "type": "string" } }
+        }
+      },
+      {
+        "name": "sp_load_dw",
+        "type": "SqlPoolStoredProcedure",
+        "dependsOn": [ { "activity": "nb_data_quality", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": { "storedProcedureName": "ops.usp_load_dw" },
+        "sqlPool": { "referenceName": "dwretail", "type": "SqlPoolReference" }
+      },
+      {
+        "name": "sp_dw_data_quality",
+        "type": "SqlPoolStoredProcedure",
+        "dependsOn": [ { "activity": "sp_load_dw", "dependencyConditions": [ "Succeeded" ] } ],
+        "typeProperties": { "storedProcedureName": "ops.usp_run_dq_checks" },
+        "sqlPool": { "referenceName": "dwretail", "type": "SqlPoolReference" }
+      }
+    ]
+  }
+}
